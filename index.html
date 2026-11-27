@@ -53,6 +53,7 @@
           (abajo, en el medio).</li>
         <li>Elegí <b style="display:inline">Agregar a inicio</b> y después <b style="display:inline">Agregar</b>.</li>
       </ol>
+      <p style="margin:10px 0 0;font-size:14px"><b style="display:inline">Importante:</b> agregalo desde <b style="display:inline">esta página</b>, antes de abrir la app. Si lo agregás desde adentro de la app, el ícono queda con una letra en vez del logo.</p>
     </div>
     <a class="btn" id="btnAbrir" href="#">Abrir la app ahora</a>
     <p class="nota">Desde el ícono de inicio, la app se abre directo. Solo entran cuentas @campomercado.com.</p>
@@ -83,7 +84,12 @@
   });
   if (leer()) document.getElementById('recordado').style.display = 'block';
   document.getElementById('olvidar').onclick = function (e) { e.preventDefault(); guardar(false); document.getElementById('recordado').style.display = 'none'; };
-  var abrir = /[?&]abrir=1\b/.test(location.search);
+  // ¿Este celular ya vio las instrucciones? Solo así "?abrir=1" va directo a la app. Si a alguien le llega un link
+  // compartido con "?abrir=1", igual ve las instrucciones y agrega el ícono con el logo (no la app con una "L").
+  var VISTAS = 'lotes_instrucciones_vistas';
+  var vistas = (function () { try { return localStorage.getItem(VISTAS) === '1'; } catch (e) { return null; } })();
+  var abrir = /[?&]abrir=1\b/.test(location.search) && vistas !== false;   // sin almacenamiento disponible (null): como antes
+  if (!abrir) { try { localStorage.setItem(VISTAS, '1'); } catch (e) {} }
   if (abrir) {
     // vino desde el ícono de inicio: va directo a la app (o por el selector, si este celular lo necesita)
     document.getElementById('instrucciones').style.display = 'none';
