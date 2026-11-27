@@ -24,6 +24,10 @@
   .pasos li{margin:6px 0}
   .share{display:inline-block;vertical-align:-3px}
   a.btn{display:block;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;border-radius:12px;padding:14px 18px}
+  a.btn2{display:block;text-align:center;margin-top:10px;background:#fff;color:var(--ink);border:1.5px solid var(--ink);text-decoration:none;font-weight:600;border-radius:12px;padding:12px 18px}
+  .cuenta{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);text-align:left}
+  .cuenta p{margin:0 0 4px;font-size:14px}
+  .cuenta .nota{margin-top:6px}
   .nota{color:var(--muted);font-size:13px;margin-top:16px}
   #abriendo{display:none}
 </style>
@@ -35,6 +39,7 @@
     <h1>Abriendo la app…</h1>
     <p class="sub">Si no se abre sola, tocá el botón.</p>
     <a class="btn" id="btnAbrir2" href="#">Abrir Lotes Frigorífico</a>
+    <a class="btn2 conCuenta" href="#">Entrar con mi cuenta @campomercado.com</a>
   </div>
   <div id="instrucciones">
     <h1>Lotes Frigorífico</h1>
@@ -51,6 +56,13 @@
     </div>
     <a class="btn" id="btnAbrir" href="#">Abrir la app ahora</a>
     <p class="nota">Desde el ícono de inicio, la app se abre directo. Solo entran cuentas @campomercado.com.</p>
+    <div class="cuenta">
+      <p><b>¿Te aparece un error de acceso?</b></p>
+      <p>Pasa si en Safari tenés abierta otra cuenta de Google (por ejemplo, un Gmail personal). Entrá con la de la empresa:</p>
+      <a class="btn2 conCuenta" href="#">Entrar con mi cuenta @campomercado.com</a>
+      <p class="nota">Google te pide elegir o iniciar sesión con tu cuenta @campomercado.com y después abre la app. Este celular lo recuerda: desde el ícono vas a pasar siempre por ese paso, que es un toque para elegir la cuenta.</p>
+      <p class="nota" id="recordado" style="display:none">✓ En este celular la app se abre eligiendo la cuenta de la empresa. <a href="#" id="olvidar">Volver a abrir directo</a></p>
+    </div>
   </div>
 </main>
 <script>
@@ -58,12 +70,25 @@
   var APP = 'https://script.google.com/a/macros/campomercado.com/s/AKfycbyQ4PgshX2jGtaiR4YlwMa9VKJZuukf4DvQZnYkQdTpFKCn6Lnm0s44ev7wryKGY4Z1og/exec';
   document.getElementById('btnAbrir').href = APP;
   document.getElementById('btnAbrir2').href = APP;
+  // selector de cuentas de Google limitado al dominio de la empresa; después de elegir o iniciar sesión, sigue a la app
+  var CON_CUENTA = 'https://accounts.google.com/AccountChooser?hd=campomercado.com&continue=' + encodeURIComponent(APP);
+  // Quien necesitó el selector (por ejemplo, porque en Safari tiene también un Gmail personal) queda recordado
+  // en este celular: desde el ícono va siempre por el selector, así entra con la cuenta de la empresa.
+  var CLAVE = 'lotes_usar_selector';
+  var leer = function () { try { return localStorage.getItem(CLAVE) === '1'; } catch (e) { return false; } };
+  var guardar = function (v) { try { if (v) localStorage.setItem(CLAVE, '1'); else localStorage.removeItem(CLAVE); } catch (e) {} };
+  Array.prototype.forEach.call(document.querySelectorAll('.conCuenta'), function (a) {
+    a.href = CON_CUENTA;
+    a.addEventListener('click', function () { guardar(true); });
+  });
+  if (leer()) document.getElementById('recordado').style.display = 'block';
+  document.getElementById('olvidar').onclick = function (e) { e.preventDefault(); guardar(false); document.getElementById('recordado').style.display = 'none'; };
   var abrir = /[?&]abrir=1\b/.test(location.search);
   if (abrir) {
-    // vino desde el ícono de inicio: va directo a la app
+    // vino desde el ícono de inicio: va directo a la app (o por el selector, si este celular lo necesita)
     document.getElementById('instrucciones').style.display = 'none';
     document.getElementById('abriendo').style.display = 'block';
-    location.replace(APP);
+    location.replace(leer() ? CON_CUENTA : APP);
   } else {
     // el ícono que se agregue desde acá va a abrir "?abrir=1", o sea, directo a la app
     try { history.replaceState(null, '', location.pathname + '?abrir=1'); } catch (e) {}
