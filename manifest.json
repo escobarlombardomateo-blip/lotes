@@ -1,7 +1,7 @@
 {
   "name": "Lotes Frigorífico · Campo Mercado",
   "short_name": "Lotes Frigo",
-  "start_url": "./?abrir=1",
+  "start_url": "./",
   "display": "browser",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
